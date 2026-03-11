@@ -42,6 +42,7 @@ export type CanvasState = {
   updateNodeContent: (nodeId: string, content: string) => void;
   updateNodeLabel: (nodeId: string, label: string) => void;
   deleteNode: (nodeId: string) => void;
+  deleteEdge: (edgeId: string) => void;
 };
 
 export const useStore = create<CanvasState>((set, get) => ({
@@ -64,7 +65,7 @@ export const useStore = create<CanvasState>((set, get) => ({
     set({
       edges: addEdge({
         ...connection,
-        type: 'smoothstep',
+        type: 'custom',
         style: { stroke: 'hsl(var(--muted-foreground))', strokeWidth: 2 },
         markerEnd: {
           type: MarkerType.ArrowClosed,
@@ -164,7 +165,7 @@ export const useStore = create<CanvasState>((set, get) => ({
       sourceHandle: direction === 'left' ? 'left' : 'right',
       target: newNodeId,
       targetHandle: direction === 'left' ? 'right' : 'left',
-      type: 'smoothstep',
+      type: 'custom',
       animated: isAI,
       style: { 
         stroke: isAI ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))', 
@@ -260,6 +261,11 @@ export const useStore = create<CanvasState>((set, get) => ({
       edges: edges.filter(e => !nodesToDelete.has(e.source) && !nodesToDelete.has(e.target)),
       selectedNodeId: get().selectedNodeId === nodeId ? null : get().selectedNodeId,
       isSidebarOpen: get().selectedNodeId === nodeId ? false : get().isSidebarOpen
+    });
+  },
+  deleteEdge: (edgeId: string) => {
+    set({
+      edges: get().edges.filter(e => e.id !== edgeId)
     });
   }
 }));

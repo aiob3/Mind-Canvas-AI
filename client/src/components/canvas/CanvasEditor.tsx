@@ -5,9 +5,11 @@ import {
   Controls,
   Background,
   NodeTypes,
+  EdgeTypes,
   ConnectionMode,
 } from '@xyflow/react';
 import { MindMapNode } from './MindMapNode';
+import { CustomEdge } from './CustomEdge';
 import { useStore } from '@/store';
 import { useTheme } from 'next-themes';
 
@@ -15,8 +17,12 @@ const nodeTypes: NodeTypes = {
   mindmap: MindMapNode,
 };
 
+const edgeTypes: EdgeTypes = {
+  custom: CustomEdge,
+};
+
 const defaultEdgeOptions = {
-  type: 'smoothstep',
+  type: 'custom',
   style: { strokeWidth: 2, opacity: 0.8 },
 };
 
@@ -33,6 +39,7 @@ export function CanvasEditor() {
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         fitView
         className="touch-none"
         colorMode={theme === 'dark' ? 'dark' : 'light'}
