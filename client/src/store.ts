@@ -44,6 +44,7 @@ export type CanvasState = {
   selectNode: (nodeId: string | null) => void;
   updateNodeContent: (nodeId: string, content: string) => void;
   updateNodeLabel: (nodeId: string, label: string) => void;
+  updateNodeData: (nodeId: string, data: Record<string, any>) => void;
   deleteNode: (nodeId: string) => void;
   deleteEdge: (edgeId: string) => void;
 };
@@ -267,6 +268,19 @@ export const useStore = create<CanvasState>((set, get) => ({
           return {
             ...node,
             data: { ...node.data, label }
+          };
+        }
+        return node;
+      })
+    });
+  },
+  updateNodeData: (nodeId: string, newData: Record<string, any>) => {
+    set({
+      nodes: get().nodes.map(node => {
+        if (node.id === nodeId) {
+          return {
+            ...node,
+            data: { ...node.data, ...newData }
           };
         }
         return node;
