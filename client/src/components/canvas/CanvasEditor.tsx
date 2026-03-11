@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useEffect, useRef } from 'react';
 import {
   ReactFlow,
   MiniMap,
@@ -7,6 +7,8 @@ import {
   NodeTypes,
   EdgeTypes,
   ConnectionMode,
+  useReactFlow,
+  ReactFlowProvider
 } from '@xyflow/react';
 import { MindMapNode } from './MindMapNode';
 import { CustomEdge } from './CustomEdge';
@@ -26,9 +28,21 @@ const defaultEdgeOptions = {
   style: { strokeWidth: 2, opacity: 0.8 },
 };
 
-export function CanvasEditor() {
+function CanvasEditorInner() {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, selectNode } = useStore();
   const { theme } = useTheme();
+  const { fitView } = useReactFlow();
+
+  // Watch for new nodes and fit view when nodes are added
+  const prevNodesLength = useRef(nodes.length);
+  useEffect(() => {
+    if (nodes.length > prevNodesLength.current) {
+      setTimeout(() => {
+        fitView({ duration: 800, padding: 0.2 });
+      }, 50);
+    }
+    prevNodesLength.current = nodes.length;
+  }, [nodes.length, fitView]);
 
   return (
     <div className="w-full h-full bg-background/50">
@@ -41,6 +55,8 @@ export function CanvasEditor() {
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         fitView
+        fitViewOptions={{ padding: 0.2 }}
+        minZoom={0.1}
         className="touch-none"
         colorMode={theme === 'dark' ? 'dark' : 'light'}
         onPaneClick={() => selectNode(null)}
@@ -64,5 +80,13 @@ export function CanvasEditor() {
         <Background gap={24} size={2} color={theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'} />
       </ReactFlow>
     </div>
+  );
+}
+
+export function CanvasEditor() {
+  return (
+    <ReactFlowProvider>
+      <CanvasEditorInner />
+    </ReactFlowProvider>
   );
 }
