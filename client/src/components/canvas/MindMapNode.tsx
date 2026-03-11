@@ -54,6 +54,7 @@ export function MindMapNode({ id, data, selected }: NodeProps) {
       >
         <Handle 
           type="target" 
+          id="left"
           position={Position.Left} 
           className={cn(
             "w-4 h-4 -ml-2 rounded-full border-2 border-background transition-all hover:scale-125 cursor-crosshair z-20",
@@ -97,6 +98,7 @@ export function MindMapNode({ id, data, selected }: NodeProps) {
 
         <Handle 
           type="source" 
+          id="right"
           position={Position.Right} 
           className={cn(
             "w-4 h-4 -mr-2 rounded-full border-2 border-background transition-all hover:scale-125 cursor-crosshair z-20",
