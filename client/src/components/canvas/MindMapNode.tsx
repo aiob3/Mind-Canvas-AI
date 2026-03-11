@@ -62,7 +62,7 @@ export function MindMapNode({ id, data, selected }: NodeProps) {
         </div>
       </div>
 
-      <div className="absolute -right-5 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-4 group-hover:translate-x-0 z-10">
+      <div className="absolute -bottom-14 left-1/2 -translate-x-1/2 flex flex-row gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0 z-10 pointer-events-none group-hover:pointer-events-auto">
         <Button 
           size="icon" 
           variant="secondary" 
