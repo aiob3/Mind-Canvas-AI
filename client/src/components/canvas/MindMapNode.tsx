@@ -1,4 +1,4 @@
-import { Handle, Position, NodeProps, NodeToolbar } from '@xyflow/react';
+import { Handle, Position, NodeProps, useViewport } from '@xyflow/react';
 import { Bot, Plus, Lightbulb, Sparkles, GripHorizontal, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useStore } from '@/store';
@@ -6,58 +6,16 @@ import { Button } from '@/components/ui/button';
 
 export function MindMapNode({ id, data, selected }: NodeProps) {
   const { addChildNode, selectNode, updateNodeLabel, deleteNode } = useStore();
+  const { zoom } = useViewport();
   const isAI = data.isAI as boolean;
   const isRoot = data.isRoot as boolean;
+  
+  // Keep floating buttons and connection points readable when zoomed out
+  // This scales them up inversely to the zoom level so they remain clickable
+  const uiScale = Math.max(1, 1 / zoom);
 
   return (
     <>
-      <NodeToolbar 
-        isVisible={selected} 
-        position={Position.Top} 
-        className="flex gap-2 items-center mb-3 transition-none"
-      >
-        {!isRoot && (
-          <Button 
-            size="sm" 
-            variant="secondary" 
-            className="h-8 w-8 rounded-full shadow-xl border border-border/50 bg-card/95 backdrop-blur text-destructive hover:bg-destructive hover:text-destructive-foreground hover:border-destructive transition-all p-0 flex items-center justify-center cursor-pointer mr-2"
-            onClick={(e) => {
-              e.stopPropagation();
-              deleteNode(id);
-            }}
-            title="Delete Node"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </Button>
-        )}
-        <Button 
-          size="sm" 
-          variant="secondary" 
-          className="h-8 rounded-full shadow-xl border border-border/50 bg-card/95 backdrop-blur text-foreground hover:bg-purple-500 hover:text-white hover:border-purple-600 transition-all gap-1.5 px-3 cursor-pointer"
-          onClick={(e) => {
-            e.stopPropagation();
-            addChildNode(id, true);
-          }}
-          title="AI Brainstorm"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-purple-500 group-hover:text-white" />
-          <span className="text-xs font-semibold">Brainstorm</span>
-        </Button>
-        <Button 
-          size="sm" 
-          variant="secondary" 
-          className="h-8 rounded-full shadow-xl border border-border/50 bg-card/95 backdrop-blur text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all gap-1.5 px-3 cursor-pointer"
-          onClick={(e) => {
-            e.stopPropagation();
-            addChildNode(id, false);
-          }}
-          title="Add Manual Idea"
-        >
-          <Plus className="w-3.5 h-3.5 text-primary group-hover:text-primary-foreground" />
-          <span className="text-xs font-semibold">Add Idea</span>
-        </Button>
-      </NodeToolbar>
-
       <div 
         className={cn(
           "relative group min-w-[240px] rounded-2xl border bg-card/95 backdrop-blur-xl shadow-sm transition-[border-color,box-shadow] duration-200 cursor-pointer",
@@ -67,15 +25,70 @@ export function MindMapNode({ id, data, selected }: NodeProps) {
         )}
         onClick={() => selectNode(id)}
       >
+        {selected && (
+          <div 
+            className="absolute left-0 right-0 flex justify-center gap-2.5 items-center pointer-events-auto z-50"
+            style={{ 
+              top: `-${Math.max(72, 72 * uiScale)}px`,
+              transform: `scale(${uiScale})`,
+              transformOrigin: 'bottom center'
+            }}
+          >
+            <Button 
+              variant="secondary" 
+              className="h-10 rounded-full shadow-xl border border-border/50 bg-card/95 backdrop-blur text-foreground hover:bg-purple-500 hover:text-white hover:border-purple-600 transition-all gap-2 px-4 cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                addChildNode(id, true);
+              }}
+              title="AI Brainstorm"
+            >
+              <Sparkles className="w-4 h-4 text-purple-500 group-hover:text-white" />
+              <span className="text-sm font-semibold tracking-wide">Brainstorm</span>
+            </Button>
+            <Button 
+              variant="secondary" 
+              className="h-10 rounded-full shadow-xl border border-border/50 bg-card/95 backdrop-blur text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all gap-2 px-4 cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                addChildNode(id, false);
+              }}
+              title="Add Manual Idea"
+            >
+              <Plus className="w-4 h-4 text-primary group-hover:text-primary-foreground" />
+              <span className="text-sm font-semibold tracking-wide">Add Idea</span>
+            </Button>
+          </div>
+        )}
+
+        {!isRoot && selected && (
+          <div className="absolute -top-3 -right-3 z-50 pointer-events-auto" style={{ transform: `scale(${uiScale})`, transformOrigin: 'center' }}>
+            <Button
+              variant="destructive"
+              size="icon"
+              className="w-6 h-6 rounded-full shadow-lg border border-background hover:scale-110 transition-transform cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                deleteNode(id);
+              }}
+              title="Delete Node"
+            >
+              <Trash2 className="w-3 h-3" />
+            </Button>
+          </div>
+        )}
+
         <Handle 
           type="target" 
           id="left"
           position={Position.Left} 
           className={cn(
-            "w-4 h-4 -ml-2 rounded-full border-2 border-background transition-all hover:scale-125 cursor-crosshair z-20",
-            selected ? "opacity-100 bg-primary" : "opacity-30 group-hover:opacity-100 bg-muted-foreground",
-            isAI && selected && "bg-purple-500"
+            "w-6 h-6 -ml-3 rounded-full border-[3px] border-background transition-colors cursor-crosshair z-20 flex items-center justify-center hover:brightness-110",
+            selected ? "opacity-100 bg-primary" : "opacity-60 group-hover:opacity-100 bg-muted-foreground",
+            isAI && selected && "bg-purple-500",
+            "before:content-[''] before:absolute before:-inset-8 before:rounded-full before:bg-transparent"
           )} 
+          style={{ transform: `scale(${uiScale})`, transformOrigin: 'center' }}
         />
         
         <div className="p-1.5 border-b border-border/40 flex items-center justify-between bg-muted/20 rounded-t-2xl">
@@ -116,10 +129,12 @@ export function MindMapNode({ id, data, selected }: NodeProps) {
           id="right"
           position={Position.Right} 
           className={cn(
-            "w-4 h-4 -mr-2 rounded-full border-2 border-background transition-all hover:scale-125 cursor-crosshair z-20",
-            selected ? "opacity-100 bg-primary" : "opacity-30 group-hover:opacity-100 bg-muted-foreground",
-            isAI && selected && "bg-purple-500"
+            "w-6 h-6 -mr-3 rounded-full border-[3px] border-background transition-colors cursor-crosshair z-20 flex items-center justify-center hover:brightness-110",
+            selected ? "opacity-100 bg-primary" : "opacity-60 group-hover:opacity-100 bg-muted-foreground",
+            isAI && selected && "bg-purple-500",
+            "after:content-[''] after:absolute after:-inset-8 after:rounded-full after:bg-transparent"
           )} 
+          style={{ transform: `scale(${uiScale})`, transformOrigin: 'center' }}
         />
       </div>
     </>
