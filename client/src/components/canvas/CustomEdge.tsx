@@ -44,7 +44,7 @@ export function CustomEdge({
           ...style,
           strokeWidth: selected ? 3 : style.strokeWidth,
           stroke: selected ? 'hsl(var(--primary))' : style.stroke,
-          transition: 'all 0.2s ease',
+          transition: 'stroke 0.2s ease, stroke-width 0.2s ease',
         }} 
       />
       {selected && (

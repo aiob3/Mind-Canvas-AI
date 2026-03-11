@@ -14,7 +14,7 @@ export function MindMapNode({ id, data, selected }: NodeProps) {
       <NodeToolbar 
         isVisible={selected} 
         position={Position.Top} 
-        className="flex gap-2 items-center mb-3"
+        className="flex gap-2 items-center mb-3 transition-none"
       >
         {!isRoot && (
           <Button 
@@ -60,8 +60,8 @@ export function MindMapNode({ id, data, selected }: NodeProps) {
 
       <div 
         className={cn(
-          "relative group min-w-[240px] rounded-2xl border bg-card/95 backdrop-blur-xl shadow-sm transition-all duration-200 cursor-pointer",
-          selected ? "ring-2 ring-primary border-primary shadow-primary/20 scale-[1.02] z-50" : "border-border/60 hover:shadow-md hover:border-primary/40",
+          "relative group min-w-[240px] rounded-2xl border bg-card/95 backdrop-blur-xl shadow-sm transition-[border-color,box-shadow] duration-200 cursor-pointer",
+          selected ? "ring-2 ring-primary border-primary shadow-primary/20 z-50" : "border-border/60 hover:shadow-md hover:border-primary/40",
           isRoot && "border-primary/80 border-2 bg-primary/5",
           isAI && "border-purple-500/40 bg-purple-500/5"
         )}
