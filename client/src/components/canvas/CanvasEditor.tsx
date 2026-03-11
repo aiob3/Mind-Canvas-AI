@@ -15,16 +15,17 @@ const nodeTypes: NodeTypes = {
   mindmap: MindMapNode,
 };
 
+const defaultEdgeOptions = {
+  type: 'smoothstep',
+  style: { strokeWidth: 2, opacity: 0.8 },
+};
+
 export function CanvasEditor() {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, selectNode } = useStore();
   const { theme } = useTheme();
 
   return (
-    <div className="w-full h-full bg-background/50" onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          selectNode(null);
-        }
-    }}>
+    <div className="w-full h-full bg-background/50">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -36,11 +37,15 @@ export function CanvasEditor() {
         className="touch-none"
         colorMode={theme === 'dark' ? 'dark' : 'light'}
         onPaneClick={() => selectNode(null)}
-        connectionMode={ConnectionMode.Loose}
-        defaultEdgeOptions={{
-          type: 'smoothstep',
-          style: { strokeWidth: 2, opacity: 0.8 },
+        onSelectionChange={({ nodes }) => {
+          if (nodes.length === 1) {
+            selectNode(nodes[0].id);
+          } else if (nodes.length === 0) {
+            selectNode(null);
+          }
         }}
+        connectionMode={ConnectionMode.Loose}
+        defaultEdgeOptions={defaultEdgeOptions}
       >
         <Controls className="bg-card border-border rounded-xl shadow-lg overflow-hidden" showInteractive={false} />
         <MiniMap 
