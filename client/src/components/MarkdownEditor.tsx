@@ -16,7 +16,7 @@ const TEAM_UNITS = ["Core Platform", "Growth", "Data & AI", "Internal Tools", "C
 const ROLES = ["Stakeholder", "Orchestrator", "Decision Maker", "Individual Contributor", "Observer"];
 
 export function MarkdownEditor() {
-  const { markdownContent, setMarkdownContent, isSidebarOpen, toggleSidebar, selectedNodeId, nodes, updateNodeData } = useStore();
+  const { markdownContent, setMarkdownContent, isSidebarOpen, toggleSidebar, selectedNodeId, nodes, updateNodeData, setNodes } = useStore();
   const [isPreview, setIsPreview] = useState(false);
   const [activeTab, setActiveTab] = useState<'content' | 'properties'>('content');
   const { toast } = useToast();
@@ -28,6 +28,71 @@ export function MarkdownEditor() {
   const handleUpdateProperty = (key: string, value: string) => {
     if (selectedNodeId) {
       updateNodeData(selectedNodeId, { [key]: value });
+    }
+  };
+
+  const handleSaveSetup = () => {
+    localStorage.setItem('agentic-canvas-setup-nodes', JSON.stringify(nodes));
+    localStorage.setItem('agentic-canvas-setup-edges', JSON.stringify(useStore.getState().edges));
+    toast({ title: "Configuration Saved", description: "Workflow setup saved for Inference.", variant: "default" });
+  };
+
+  const handleLoadSetup = () => {
+    const savedNodes = localStorage.getItem('agentic-canvas-setup-nodes');
+    const savedEdges = localStorage.getItem('agentic-canvas-setup-edges');
+    if (savedNodes) {
+      try {
+        const parsedNodes = JSON.parse(savedNodes);
+        setNodes(parsedNodes);
+        
+        if (savedEdges) {
+            const parsedEdges = JSON.parse(savedEdges);
+            // We need a setEdges method, let's just add it to the store if it doesn't exist, or use a workaround.
+            // But we didn't add setEdges to store yet. Let's update store.ts.
+            useStore.getState().setEdges?.(parsedEdges);
+        }
+        
+        toast({ title: "Configuration Loaded", description: "Successfully loaded workflow setup." });
+      } catch (e) {
+        toast({ title: "Error", description: "Failed to load configuration.", variant: "destructive" });
+      }
+    } else {
+      toast({ title: "No Configuration Found", description: "No saved configuration found.", variant: "destructive" });
+    }
+  };
+
+  const handleSaveTemplate = () => {
+    if (selectedNode) {
+      localStorage.setItem(`agent-template-latest`, JSON.stringify(selectedNode.data));
+      toast({ title: "Template Saved", description: "Node parameters saved as latest template." });
+    }
+  };
+
+  const handleLoadTemplate = () => {
+    if (selectedNode) {
+      const saved = localStorage.getItem(`agent-template-latest`);
+      if (saved) {
+        try {
+          const parsedData = JSON.parse(saved);
+          // Only update properties, keep the id/label/etc if needed, or overwrite entirely.
+          // Since data contains label and content, we might overwrite them. Let's just merge them.
+          updateNodeData(selectedNode.id, { 
+            agentName: parsedData.agentName,
+            persona: parsedData.persona,
+            skillLevel: parsedData.skillLevel,
+            teamUnit: parsedData.teamUnit,
+            role: parsedData.role,
+            capabilities: parsedData.capabilities,
+            nodeType: parsedData.nodeType,
+            color: parsedData.color
+          });
+          toast({ title: "Template Loaded", description: "Successfully applied template to this node." });
+        } catch (e) {
+          toast({ title: "Error", description: "Failed to load template.", variant: "destructive" });
+        }
+      } else {
+        toast({ title: "No Template Found", description: "No saved template found.", variant: "destructive" });
+      }
     }
   };
 
@@ -74,14 +139,10 @@ export function MarkdownEditor() {
         <>
           <div className="flex items-center justify-between px-4 py-3 border-b bg-card/50">
              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-                <Button variant="outline" size="sm" className="h-8 text-xs rounded-lg shadow-sm bg-background hover:bg-muted transition-colors" onClick={() => {
-                    toast({ title: "Obsidian Vault Synced", description: "Successfully pushed changes to local Obsidian vault.", variant: "default" });
-                }}>
+                <Button variant="outline" size="sm" className="h-8 text-xs rounded-lg shadow-sm bg-background hover:bg-muted transition-colors" onClick={handleSaveSetup}>
                   <Download className="w-3.5 h-3.5 mr-2 text-purple-500" /> Sync
                 </Button>
-                <Button variant="outline" size="sm" className="h-8 text-xs rounded-lg shadow-sm bg-background hover:bg-muted transition-colors" onClick={() => {
-                    toast({ title: "Repository Loaded", description: "Successfully loaded .md files from target folder." });
-                }}>
+                <Button variant="outline" size="sm" className="h-8 text-xs rounded-lg shadow-sm bg-background hover:bg-muted transition-colors" onClick={handleLoadSetup}>
                   <FolderOpen className="w-3.5 h-3.5 mr-2 text-blue-500" /> Load
                 </Button>
              </div>
@@ -124,6 +185,23 @@ export function MarkdownEditor() {
         </>
       ) : (
         <ScrollArea className="flex-1 bg-muted/5">
+          <div className="flex items-center justify-between px-6 pt-6 pb-2">
+             <div className="flex items-center gap-2">
+                <Button variant="default" size="sm" className="h-8 text-xs rounded-lg shadow-md bg-primary hover:bg-primary/90 transition-colors" onClick={() => {
+                    toast({ title: "Ready for Inference", description: "Agent parameters compiled and ready for workflow execution." });
+                }}>
+                  <Cpu className="w-3.5 h-3.5 mr-2" /> Prepare Inference
+                </Button>
+             </div>
+             <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" className="h-8 text-xs rounded-lg shadow-sm bg-background hover:bg-muted transition-colors" onClick={handleSaveTemplate}>
+                  <Download className="w-3.5 h-3.5 mr-2 text-primary" /> Save
+                </Button>
+                <Button variant="outline" size="sm" className="h-8 text-xs rounded-lg shadow-sm bg-background hover:bg-muted transition-colors" onClick={handleLoadTemplate}>
+                  <FolderOpen className="w-3.5 h-3.5 mr-2 text-primary" /> Load
+                </Button>
+             </div>
+          </div>
           <div className="p-6 space-y-8">
             <div className="space-y-4">
               <h3 className="text-sm font-semibold flex items-center gap-2 border-b pb-2">

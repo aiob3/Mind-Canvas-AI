@@ -1,8 +1,20 @@
 import { Handle, Position, NodeProps, useViewport } from '@xyflow/react';
-import { Bot, Plus, Lightbulb, Sparkles, GripHorizontal, Trash2 } from 'lucide-react';
+import { Bot, Plus, Lightbulb, Sparkles, GripHorizontal, Trash2, User, Briefcase } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useStore } from '@/store';
 import { Button } from '@/components/ui/button';
+
+const getTeamColor = (team: string) => {
+  switch (team) {
+    case 'Core Platform': return 'border-blue-500/40 bg-blue-500/10 text-blue-600 dark:text-blue-400';
+    case 'Growth': return 'border-green-500/40 bg-green-500/10 text-green-600 dark:text-green-400';
+    case 'Data & AI': return 'border-purple-500/40 bg-purple-500/10 text-purple-600 dark:text-purple-400';
+    case 'Internal Tools': return 'border-orange-500/40 bg-orange-500/10 text-orange-600 dark:text-orange-400';
+    case 'Client Success': return 'border-pink-500/40 bg-pink-500/10 text-pink-600 dark:text-pink-400';
+    case 'Innovation Labs': return 'border-cyan-500/40 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400';
+    default: return 'border-border/40 bg-muted/20 text-muted-foreground';
+  }
+};
 
 export function MindMapNode({ id, data, selected }: NodeProps) {
   const { addChildNode, selectNode, updateNodeLabel, deleteNode } = useStore();
@@ -10,15 +22,23 @@ export function MindMapNode({ id, data, selected }: NodeProps) {
   const isAI = data.isAI as boolean;
   const isRoot = data.isRoot as boolean;
   
+  const agentName = data.agentName as string;
+  const persona = data.persona as string;
+  const teamUnit = data.teamUnit as string;
+  const role = data.role as string;
+  const skillLevel = data.skillLevel as string;
+
   // Keep floating buttons and connection points readable when zoomed out
   // This scales them up inversely to the zoom level so they remain clickable
   const uiScale = Math.max(1, 1 / zoom);
+
+  const teamStyles = teamUnit ? getTeamColor(teamUnit) : 'border-border/40 bg-muted/20';
 
   return (
     <>
       <div 
         className={cn(
-          "relative group min-w-[240px] rounded-2xl border bg-card/95 backdrop-blur-xl shadow-sm transition-[border-color,box-shadow] duration-200 cursor-pointer",
+          "relative group min-w-[260px] rounded-2xl border bg-card/95 backdrop-blur-xl shadow-sm transition-[border-color,box-shadow] duration-200 cursor-pointer",
           selected ? "ring-2 ring-primary border-primary shadow-primary/20 z-50" : "border-border/60 hover:shadow-md hover:border-primary/40",
           isRoot && "border-primary/80 border-2 bg-primary/5",
           isAI && "border-purple-500/40 bg-purple-500/5"
@@ -91,19 +111,49 @@ export function MindMapNode({ id, data, selected }: NodeProps) {
           style={{ transform: `scale(${uiScale})`, transformOrigin: 'center' }}
         />
         
-        <div className="p-1.5 border-b border-border/40 flex items-center justify-between bg-muted/20 rounded-t-2xl">
+        <div className={cn("p-1.5 border-b flex items-center justify-between rounded-t-2xl", teamStyles.replace(/text-\S+/, ''))}>
           <div className="p-1 cursor-grab active:cursor-grabbing text-muted-foreground/50 hover:text-foreground transition-colors drag-handle">
             <GripHorizontal className="w-4 h-4 pointer-events-none" />
           </div>
-          <div className={cn(
-            "px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase shadow-sm border border-border/50",
-            data.nodeType ? `bg-background/90 ${data.color || 'text-muted-foreground'}` : "bg-background/80 text-muted-foreground"
-          )}>
-            {isRoot ? 'Core Concept' : data.nodeType ? (data.nodeType as string) : isAI ? 'AI Generated' : 'Idea'}
+          <div className="flex gap-1.5 items-center flex-wrap justify-end">
+            {role && (
+               <div className="px-2 py-0.5 rounded-full bg-background/80 text-[9px] font-bold tracking-wider uppercase text-muted-foreground shadow-sm border border-border/50 truncate max-w-[100px]">
+                 {role}
+               </div>
+            )}
+            <div className={cn(
+              "px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase shadow-sm border border-border/50",
+              data.nodeType ? `bg-background/90 ${data.color || 'text-muted-foreground'}` : "bg-background/80 text-muted-foreground"
+            )}>
+              {isRoot ? 'Core Concept' : data.nodeType ? (data.nodeType as string) : isAI ? 'AI Generated' : 'Idea'}
+            </div>
           </div>
         </div>
 
         <div className="p-4 flex flex-col gap-3">
+          {(agentName || persona) && (
+            <div className="flex flex-col gap-1.5 mb-2 bg-muted/30 p-2.5 rounded-lg border border-border/50">
+               {agentName && (
+                 <div className="text-sm font-bold flex items-center gap-2">
+                   <User className="w-4 h-4 text-primary"/> 
+                   <span className="truncate">{agentName}</span>
+                 </div>
+               )}
+               <div className="flex flex-wrap gap-2 text-xs text-muted-foreground font-medium items-center">
+                 {persona && (
+                   <span className="flex items-center gap-1.5 bg-background px-2 py-1 rounded-md shadow-sm border border-border/50">
+                     <Briefcase className="w-3 h-3 text-blue-500"/> {persona}
+                   </span>
+                 )}
+                 {skillLevel && (
+                   <span className="px-1.5 py-1 rounded-md bg-primary/10 text-primary text-[9px] font-bold uppercase tracking-wider border border-primary/20">
+                     {skillLevel}
+                   </span>
+                 )}
+               </div>
+            </div>
+          )}
+
           <div className="flex items-start gap-3">
             <div className={cn(
               "p-2.5 rounded-xl shrink-0 shadow-sm transition-transform duration-300",
@@ -125,6 +175,14 @@ export function MindMapNode({ id, data, selected }: NodeProps) {
               placeholder="Type your idea..."
             />
           </div>
+          
+          {teamUnit && (
+             <div className="mt-1 flex items-center justify-end">
+               <span className={cn("text-[10px] font-bold tracking-widest uppercase", teamStyles.match(/text-\S+/)?.[0] || 'text-muted-foreground')}>
+                 {teamUnit}
+               </span>
+             </div>
+          )}
         </div>
 
         <Handle 

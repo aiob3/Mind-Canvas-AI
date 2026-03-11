@@ -39,6 +39,8 @@ export type CanvasState = {
   addSpecificNode: (nodeType: string, label: string, color?: string) => void;
   addChildNode: (parentId: string, isAI?: boolean) => void;
   setMarkdownContent: (content: string) => void;
+  setNodes: (nodes: Node[]) => void;
+  setEdges: (edges: Edge[]) => void;
   toggleSidebar: () => void;
   toggleNodeGallery: () => void;
   selectNode: (nodeId: string | null) => void;
@@ -199,6 +201,12 @@ export const useStore = create<CanvasState>((set, get) => ({
     if (selectedNodeId) {
       updateNodeContent(selectedNodeId, content);
     }
+  },
+  setNodes: (nodes: Node[]) => {
+    set({ nodes });
+  },
+  setEdges: (edges: Edge[]) => {
+    set({ edges });
   },
   toggleSidebar: () => set({ isSidebarOpen: !get().isSidebarOpen }),
   toggleNodeGallery: () => set({ isNodeGalleryOpen: !get().isNodeGalleryOpen }),
