@@ -302,10 +302,15 @@ export const useStore = create<CanvasState>((set, get) => ({
     
     // Find all children recursively to delete the whole branch
     const getChildrenRecursively = (id: string, children = new Set<string>()): Set<string> => {
+      // Prevent infinite loops from cyclical edges
+      if (children.has(id)) return children;
+      
       const childEdges = edges.filter(e => e.source === id);
       childEdges.forEach(edge => {
-        children.add(edge.target);
-        getChildrenRecursively(edge.target, children);
+        if (!children.has(edge.target)) {
+          children.add(edge.target);
+          getChildrenRecursively(edge.target, children);
+        }
       });
       return children;
     };
