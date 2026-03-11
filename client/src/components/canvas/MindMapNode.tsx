@@ -5,91 +5,99 @@ import { useStore } from '@/store';
 import { Button } from '@/components/ui/button';
 
 export function MindMapNode({ id, data, selected }: NodeProps) {
-  const { simulateAIAgency, selectNode, updateNodeLabel } = useStore();
+  const { addChildNode, selectNode, updateNodeLabel } = useStore();
   const isAI = data.isAI as boolean;
   const isRoot = data.isRoot as boolean;
 
   return (
     <div 
       className={cn(
-        "relative group min-w-[200px] rounded-2xl border bg-card/80 backdrop-blur-xl shadow-lg transition-all duration-300",
+        "relative group min-w-[220px] rounded-2xl border bg-card/90 backdrop-blur-xl shadow-lg transition-all duration-300",
         "hover:shadow-xl hover:-translate-y-1",
-        selected ? "ring-2 ring-primary border-primary shadow-primary/20" : "border-border/50",
+        selected ? "ring-2 ring-primary border-primary shadow-primary/20" : "border-border/60",
         isRoot && "border-primary border-2 bg-primary/5",
         isAI && "border-purple-500/50 bg-purple-500/10"
       )}
       onClick={() => selectNode(id)}
     >
-      <Handle type="target" position={Position.Left} className="w-3 h-3 bg-primary border-2 border-background opacity-0 group-hover:opacity-100 transition-opacity" />
+      <Handle 
+        type="target" 
+        position={Position.Left} 
+        className={cn(
+          "w-4 h-4 -ml-2 rounded-full border-2 border-background transition-opacity",
+          !selected && "opacity-0 group-hover:opacity-100",
+          isAI ? "bg-purple-500" : "bg-primary"
+        )} 
+      />
       
-      <div className="p-1 border-b border-border/50 flex items-center justify-between bg-muted/30 rounded-t-2xl">
-        <div className="p-1.5 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground transition-colors">
-          <GripHorizontal className="w-3 h-3" />
+      <div className="p-1.5 border-b border-border/50 flex items-center justify-between bg-muted/30 rounded-t-2xl">
+        <div className="p-1 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground transition-colors">
+          <GripHorizontal className="w-4 h-4" />
         </div>
-        <div className="px-2 py-0.5 rounded-full bg-background/50 text-[10px] font-semibold tracking-wider uppercase text-muted-foreground">
-          {isRoot ? 'Core' : isAI ? 'AI Generated' : 'Idea'}
+        <div className="px-2 py-0.5 rounded-full bg-background/80 text-[10px] font-bold tracking-wider uppercase text-muted-foreground shadow-sm">
+          {isRoot ? 'Core Concept' : isAI ? 'AI Generated' : 'Idea'}
         </div>
       </div>
 
       <div className="p-4 flex flex-col gap-3">
         <div className="flex items-start gap-3">
           <div className={cn(
-            "p-2 rounded-xl shrink-0 shadow-sm",
-            isRoot ? "bg-primary text-primary-foreground" : 
-            isAI ? "bg-purple-500 text-white" : 
+            "p-2.5 rounded-xl shrink-0 shadow-sm transition-transform group-hover:scale-110",
+            isRoot ? "bg-primary text-primary-foreground shadow-primary/30" : 
+            isAI ? "bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-purple-500/30" : 
             "bg-secondary text-secondary-foreground"
           )}>
-            {isRoot ? <Lightbulb className="w-4 h-4" /> : 
-             isAI ? <Sparkles className="w-4 h-4" /> : 
-             <Bot className="w-4 h-4 opacity-50" />}
+            {isRoot ? <Lightbulb className="w-5 h-5" /> : 
+             isAI ? <Sparkles className="w-5 h-5" /> : 
+             <Bot className="w-5 h-5 opacity-70" />}
           </div>
           
           <textarea 
             value={data.label as string}
             onChange={(e) => updateNodeLabel(id, e.target.value)}
-            className="flex-1 bg-transparent border-none outline-none font-medium text-sm resize-none overflow-hidden min-h-[40px] focus:ring-1 focus:ring-primary/30 rounded-md px-1 py-1"
+            className="flex-1 bg-transparent border-none outline-none font-semibold text-sm resize-none overflow-hidden min-h-[40px] focus:ring-2 focus:ring-primary/30 rounded-md px-2 py-1 transition-all placeholder:text-muted-foreground/50"
             onClick={(e) => e.stopPropagation()}
-            placeholder="Enter idea..."
+            placeholder="Type your idea..."
           />
         </div>
       </div>
 
-      <div className="absolute -right-4 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all duration-200 translate-x-2 group-hover:translate-x-0">
+      <div className="absolute -right-5 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-4 group-hover:translate-x-0 z-10">
         <Button 
           size="icon" 
           variant="secondary" 
-          className="w-8 h-8 rounded-full shadow-lg border hover:bg-purple-500 hover:text-white hover:border-purple-600 transition-colors"
+          className="w-10 h-10 rounded-full shadow-xl border-2 border-background bg-purple-500 text-white hover:bg-purple-600 hover:scale-110 transition-all"
           onClick={(e) => {
             e.stopPropagation();
-            simulateAIAgency(id);
+            addChildNode(id, true);
           }}
           title="AI Brainstorm"
         >
-          <Sparkles className="w-4 h-4" />
+          <Sparkles className="w-5 h-5" />
         </Button>
         <Button 
           size="icon" 
           variant="secondary" 
-          className="w-8 h-8 rounded-full shadow-lg border hover:bg-primary hover:text-primary-foreground hover:border-primary-foreground transition-colors"
+          className="w-10 h-10 rounded-full shadow-xl border-2 border-background bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-110 transition-all"
           onClick={(e) => {
             e.stopPropagation();
-            useStore.getState().addNode({
-              id: `node-${Date.now()}`,
-              type: 'mindmap',
-              data: { label: 'New Concept', content: '# New Concept\n\nElaborate here...' },
-              position: { 
-                x: (data.position?.x as number || 0) + 300, 
-                y: (data.position?.y as number || 0) + (Math.random() - 0.5) * 150 
-              }
-            });
+            addChildNode(id, false);
           }}
           title="Add Manual Idea"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-5 h-5" />
         </Button>
       </div>
       
-      <Handle type="source" position={Position.Right} className="w-3 h-3 bg-primary border-2 border-background opacity-0 group-hover:opacity-100 transition-opacity" />
+      <Handle 
+        type="source" 
+        position={Position.Right} 
+        className={cn(
+          "w-4 h-4 -mr-2 rounded-full border-2 border-background transition-opacity",
+          !selected && "opacity-0 group-hover:opacity-100",
+          isAI ? "bg-purple-500" : "bg-primary"
+        )} 
+      />
     </div>
   );
 }

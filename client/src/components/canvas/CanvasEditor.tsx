@@ -4,12 +4,8 @@ import {
   MiniMap,
   Controls,
   Background,
-  useNodesState,
-  useEdgesState,
-  addEdge,
-  Connection,
-  Edge,
   NodeTypes,
+  ConnectionMode,
 } from '@xyflow/react';
 import { MindMapNode } from './MindMapNode';
 import { useStore } from '@/store';
@@ -24,8 +20,7 @@ export function CanvasEditor() {
   const { theme } = useTheme();
 
   return (
-    <div className="w-full h-full bg-background" onClick={(e) => {
-        // Only deselect if clicking directly on the wrapper, not a node
+    <div className="w-full h-full bg-background/50" onClick={(e) => {
         if (e.target === e.currentTarget) {
           selectNode(null);
         }
@@ -41,10 +36,20 @@ export function CanvasEditor() {
         className="touch-none"
         colorMode={theme === 'dark' ? 'dark' : 'light'}
         onPaneClick={() => selectNode(null)}
+        connectionMode={ConnectionMode.Loose}
+        defaultEdgeOptions={{
+          type: 'smoothstep',
+          style: { strokeWidth: 2, opacity: 0.8 },
+        }}
       >
-        <Controls />
-        <MiniMap zoomable pannable className="bg-card" />
-        <Background gap={12} size={1} color="hsl(var(--muted-foreground))" />
+        <Controls className="bg-card border-border rounded-xl shadow-lg overflow-hidden" showInteractive={false} />
+        <MiniMap 
+          zoomable 
+          pannable 
+          className="bg-card/90 backdrop-blur border border-border shadow-xl rounded-2xl overflow-hidden" 
+          maskColor={theme === 'dark' ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.5)'}
+        />
+        <Background gap={24} size={2} color={theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'} />
       </ReactFlow>
     </div>
   );
