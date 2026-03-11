@@ -1,8 +1,9 @@
 import { CanvasEditor } from '@/components/canvas/CanvasEditor';
 import { MarkdownEditor } from '@/components/MarkdownEditor';
+import { NodeGallery } from '@/components/canvas/NodeGallery';
 import { Button } from '@/components/ui/button';
 import { useStore } from '@/store';
-import { PanelLeftClose, PanelRightOpen, Share2, Network, Sparkles } from 'lucide-react';
+import { PanelLeftClose, PanelRightOpen, Share2, Network, Sparkles, LayoutTemplate } from 'lucide-react';
 import { ThemeProvider, useTheme } from 'next-themes';
 import { Moon, Sun } from 'lucide-react';
 
@@ -24,16 +25,29 @@ function ThemeToggle() {
 }
 
 export default function Home() {
-  const { isSidebarOpen, toggleSidebar } = useStore();
+  const { isSidebarOpen, toggleSidebar, isNodeGalleryOpen, toggleNodeGallery } = useStore();
 
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <div className="flex h-screen w-screen overflow-hidden bg-background font-sans selection:bg-primary/20">
+        
+        {/* Left Sidebar - Mindset Templates */}
+        <NodeGallery />
+
         {/* Main Canvas Area */}
         <main className="flex-1 relative h-full flex flex-col z-0">
           {/* Header/Toolbar overlay */}
           <header className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between pointer-events-none">
             <div className="flex items-center gap-3 pointer-events-auto bg-card/80 backdrop-blur-xl p-2 pr-4 rounded-2xl border shadow-lg">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-8 w-8 rounded-xl hidden sm:flex" 
+                onClick={toggleNodeGallery}
+                title="Toggle Templates"
+              >
+                <LayoutTemplate className="w-4 h-4" />
+              </Button>
               <div className="w-10 h-10 bg-gradient-to-br from-primary to-purple-600 rounded-xl flex items-center justify-center text-primary-foreground shadow-inner">
                 <Network className="w-5 h-5" />
               </div>

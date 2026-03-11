@@ -30,14 +30,17 @@ export type CanvasState = {
   edges: Edge[];
   markdownContent: string;
   isSidebarOpen: boolean;
+  isNodeGalleryOpen: boolean;
   selectedNodeId: string | null;
   onNodesChange: OnNodesChange;
   onEdgesChange: OnEdgesChange;
   onConnect: OnConnect;
   addNode: (node: Node) => void;
+  addSpecificNode: (nodeType: string, label: string, color?: string) => void;
   addChildNode: (parentId: string, isAI?: boolean) => void;
   setMarkdownContent: (content: string) => void;
   toggleSidebar: () => void;
+  toggleNodeGallery: () => void;
   selectNode: (nodeId: string | null) => void;
   updateNodeContent: (nodeId: string, content: string) => void;
   updateNodeLabel: (nodeId: string, label: string) => void;
@@ -50,6 +53,7 @@ export const useStore = create<CanvasState>((set, get) => ({
   edges: initialEdges,
   markdownContent: '# Welcome to Agentic Canvas\n\nSelect a node or start typing...',
   isSidebarOpen: false,
+  isNodeGalleryOpen: true,
   selectedNodeId: null,
   onNodesChange: (changes: NodeChange[]) => {
     set({
@@ -196,6 +200,37 @@ export const useStore = create<CanvasState>((set, get) => ({
     }
   },
   toggleSidebar: () => set({ isSidebarOpen: !get().isSidebarOpen }),
+  toggleNodeGallery: () => set({ isNodeGalleryOpen: !get().isNodeGalleryOpen }),
+  addSpecificNode: (nodeType: string, label: string, color?: string) => {
+    const { nodes } = get();
+    
+    // Position it in the center of the viewport or slightly offset
+    const newNodeId = `node-${Date.now()}`;
+    const newNode: Node = {
+      id: newNodeId,
+      type: 'mindmap',
+      selected: true,
+      data: { 
+        label, 
+        isAI: false,
+        content: `# ${label}\n\nType: ${nodeType}\n\nConfigure this node here...`,
+        nodeType,
+        color
+      },
+      position: { 
+        x: 250 + Math.random() * 50, 
+        y: 250 + Math.random() * 50
+      },
+    };
+    
+    const updatedNodes = nodes.map(n => ({ ...n, selected: false }));
+    
+    set({
+      nodes: [...updatedNodes, newNode],
+      selectedNodeId: newNodeId,
+      markdownContent: newNode.data.content as string
+    });
+  },
   selectNode: (nodeId: string | null) => {
     if (get().selectedNodeId === nodeId) return; // Prevent unnecessary updates
 

@@ -95,8 +95,11 @@ export function MindMapNode({ id, data, selected }: NodeProps) {
           <div className="p-1 cursor-grab active:cursor-grabbing text-muted-foreground/50 hover:text-foreground transition-colors drag-handle">
             <GripHorizontal className="w-4 h-4 pointer-events-none" />
           </div>
-          <div className="px-2.5 py-0.5 rounded-full bg-background/80 text-[10px] font-bold tracking-wider uppercase text-muted-foreground shadow-sm border border-border/50">
-            {isRoot ? 'Core Concept' : isAI ? 'AI Generated' : 'Idea'}
+          <div className={cn(
+            "px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase shadow-sm border border-border/50",
+            data.nodeType ? `bg-background/90 ${data.color || 'text-muted-foreground'}` : "bg-background/80 text-muted-foreground"
+          )}>
+            {isRoot ? 'Core Concept' : data.nodeType ? (data.nodeType as string) : isAI ? 'AI Generated' : 'Idea'}
           </div>
         </div>
 
