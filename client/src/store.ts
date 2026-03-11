@@ -41,6 +41,7 @@ export type CanvasState = {
   selectNode: (nodeId: string | null) => void;
   updateNodeContent: (nodeId: string, content: string) => void;
   updateNodeLabel: (nodeId: string, label: string) => void;
+  deleteNode: (nodeId: string) => void;
 };
 
 export const useStore = create<CanvasState>((set, get) => ({
@@ -234,6 +235,31 @@ export const useStore = create<CanvasState>((set, get) => ({
         }
         return node;
       })
+    });
+  },
+  deleteNode: (nodeId: string) => {
+    if (nodeId === 'root') return;
+    
+    const { nodes, edges } = get();
+    
+    // Find all children recursively to delete the whole branch
+    const getChildrenRecursively = (id: string, children = new Set<string>()): Set<string> => {
+      const childEdges = edges.filter(e => e.source === id);
+      childEdges.forEach(edge => {
+        children.add(edge.target);
+        getChildrenRecursively(edge.target, children);
+      });
+      return children;
+    };
+    
+    const nodesToDelete = getChildrenRecursively(nodeId);
+    nodesToDelete.add(nodeId);
+    
+    set({
+      nodes: nodes.filter(n => !nodesToDelete.has(n.id)),
+      edges: edges.filter(e => !nodesToDelete.has(e.source) && !nodesToDelete.has(e.target)),
+      selectedNodeId: get().selectedNodeId === nodeId ? null : get().selectedNodeId,
+      isSidebarOpen: get().selectedNodeId === nodeId ? false : get().isSidebarOpen
     });
   }
 }));

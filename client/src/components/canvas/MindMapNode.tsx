@@ -1,11 +1,11 @@
 import { Handle, Position, NodeProps, NodeToolbar } from '@xyflow/react';
-import { Bot, Plus, Lightbulb, Sparkles, GripHorizontal } from 'lucide-react';
+import { Bot, Plus, Lightbulb, Sparkles, GripHorizontal, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useStore } from '@/store';
 import { Button } from '@/components/ui/button';
 
 export function MindMapNode({ id, data, selected }: NodeProps) {
-  const { addChildNode, selectNode, updateNodeLabel } = useStore();
+  const { addChildNode, selectNode, updateNodeLabel, deleteNode } = useStore();
   const isAI = data.isAI as boolean;
   const isRoot = data.isRoot as boolean;
 
@@ -16,6 +16,20 @@ export function MindMapNode({ id, data, selected }: NodeProps) {
         position={Position.Top} 
         className="flex gap-2 items-center mb-3"
       >
+        {!isRoot && (
+          <Button 
+            size="sm" 
+            variant="secondary" 
+            className="h-8 w-8 rounded-full shadow-xl border border-border/50 bg-card/95 backdrop-blur text-destructive hover:bg-destructive hover:text-destructive-foreground hover:border-destructive transition-all p-0 flex items-center justify-center cursor-pointer mr-2"
+            onClick={(e) => {
+              e.stopPropagation();
+              deleteNode(id);
+            }}
+            title="Delete Node"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </Button>
+        )}
         <Button 
           size="sm" 
           variant="secondary" 
@@ -46,11 +60,12 @@ export function MindMapNode({ id, data, selected }: NodeProps) {
 
       <div 
         className={cn(
-          "relative group min-w-[240px] rounded-2xl border bg-card/95 backdrop-blur-xl shadow-sm transition-all duration-200",
+          "relative group min-w-[240px] rounded-2xl border bg-card/95 backdrop-blur-xl shadow-sm transition-all duration-200 cursor-pointer",
           selected ? "ring-2 ring-primary border-primary shadow-primary/20 scale-[1.02] z-50" : "border-border/60 hover:shadow-md hover:border-primary/40",
           isRoot && "border-primary/80 border-2 bg-primary/5",
           isAI && "border-purple-500/40 bg-purple-500/5"
         )}
+        onClick={() => selectNode(id)}
       >
         <Handle 
           type="target" 
