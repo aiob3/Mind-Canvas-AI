@@ -38,7 +38,7 @@ function CanvasEditorInner() {
   useEffect(() => {
     if (nodes.length > prevNodesLength.current) {
       setTimeout(() => {
-        fitView({ duration: 800, padding: 0.2 });
+        fitView({ duration: 800, padding: 0.2, maxZoom: 0.8 });
       }, 50);
     }
     prevNodesLength.current = nodes.length;
@@ -55,7 +55,7 @@ function CanvasEditorInner() {
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         fitView
-        fitViewOptions={{ padding: 0.2 }}
+        fitViewOptions={{ padding: 0.2, maxZoom: 0.8 }}
         minZoom={0.1}
         className="touch-none"
         colorMode={theme === 'dark' ? 'dark' : 'light'}
