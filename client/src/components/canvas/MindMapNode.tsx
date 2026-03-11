@@ -14,7 +14,7 @@ export function MindMapNode({ id, data, selected }: NodeProps) {
       <NodeToolbar 
         isVisible={selected} 
         position={Position.Top} 
-        className="flex gap-2 items-center mb-3 animate-in fade-in slide-in-from-bottom-2 duration-200"
+        className="flex gap-2 items-center mb-3"
       >
         <Button 
           size="sm" 
